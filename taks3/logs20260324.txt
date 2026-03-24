@@ -1,0 +1,12 @@
+2026-03-24 19:08:04.237 +03:00 [INF] Request: GET http://localhost:8080/ | Status: Network Error | Duration: 37ms | Body: (GET Request)
+2026-03-24 19:11:14.891 +03:00 [INF] Request: GET http://localhost:8083/ | Status: 200 OK | Duration: 17ms | Body: (GET Request no body)
+2026-03-24 19:11:14.892 +03:00 [INF] Request: GET http://localhost:8083/ | Status: 200 OK | Duration: 49ms | Body: (GET Request)
+2026-03-24 19:13:26.296 +03:00 [INF] Request: GET http://localhost:8083/ | Status: Network Error | Duration: 4ms | Body: (GET Request)
+2026-03-24 19:13:32.387 +03:00 [INF] Request: GET http://localhost:8083/ | Status: 200 OK | Duration: 0ms | Body: (GET Request no body)
+2026-03-24 19:13:32.387 +03:00 [INF] Request: GET http://localhost:8083/ | Status: 200 OK | Duration: 2ms | Body: (GET Request)
+2026-03-24 19:14:10.018 +03:00 [INF] Request: POST http://localhost:8080/api/users/register | Status: 201 Created | Duration: 131ms | Body: {
+  "name": "Антон Савельев",
+  "email": "Je@example.com",
+  "phone":"89676666666",
+  "password": "nilkiggers1"
+}

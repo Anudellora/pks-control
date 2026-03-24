@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Task3App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+        x:Class="Task3App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Network Analyzer"
+        Width="950" Height="650">
+
+    <Design.DataContext>
+        <vm:MainViewModel/>
+    </Design.DataContext>
+
+    <TabControl>
+        
+        <!-- Server Tab -->
+        <TabItem Header="Server">
+            <Grid RowDefinitions="Auto,*" Margin="20" DataContext="{Binding ServerTab}" x:DataType="vm:ServerTabViewModel">
+                <StackPanel Grid.Row="0" Spacing="10">
+                    <TextBlock Text="Local Server Configuration" FontWeight="Bold" FontSize="18"/>
+                    <Grid ColumnDefinitions="Auto,10,200,10,Auto,10,Auto" VerticalAlignment="Center">
+                        <TextBlock Grid.Column="0" Text="Port:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="2" Text="{Binding Port}"/>
+                        <Button Grid.Column="4" Content="Start / Stop" Command="{Binding StartStopCommand}"/>
+                        <TextBlock Grid.Column="6" Text="{Binding StatusMessage}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </Grid>
+                </StackPanel>
+                
+                <TextBox Grid.Row="1" Margin="0,20,0,0" Text="{Binding Logs}" AcceptsReturn="True" IsReadOnly="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </Grid>
+        </TabItem>
+        
+        <!-- Client Tab -->
+        <TabItem Header="Client">
+            <Grid RowDefinitions="Auto, Auto, Auto, *, Auto, *" Margin="20" DataContext="{Binding ClientTab}" x:DataType="vm:ClientTabViewModel">
+                <TextBlock Grid.Row="0" Text="HTTP Client" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
+                
+                <Grid Grid.Row="1" ColumnDefinitions="Auto, 10, *, 10, Auto" Margin="0,0,0,10">
+                    <ComboBox Grid.Column="0" ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}" Width="100"/>
+                    <TextBox Grid.Column="2" Text="{Binding Url}" Watermark="http://localhost:8080/"/>
+                    <Button Grid.Column="4" Content="Send Request" Command="{Binding SendCommand}" IsEnabled="{Binding !IsSending}" Width="120" HorizontalContentAlignment="Center"/>
+                </Grid>
+                
+                <TextBlock Grid.Row="2" Text="Request Body (JSON):" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,10,0,5"/>
+                <TextBox Grid.Row="3" Text="{Binding RequestBody}" AcceptsReturn="True" FontFamily="Consolas" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                
+                <TextBlock Grid.Row="4" Text="Response:" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,10,0,5"/>
+                <TextBox Grid.Row="5" Text="{Binding ResponseBody}" AcceptsReturn="True" IsReadOnly="True" FontFamily="Consolas" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </Grid>
+        </TabItem>
+        
+        <!-- Monitoring Tab -->
+        <TabItem Header="Monitoring">
+            <Grid RowDefinitions="Auto, *" Margin="20" DataContext="{Binding MonitoringTab}" x:DataType="vm:MonitoringTabViewModel">
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="20" Margin="0,0,0,20">
+                    <Border Background="#20808080" CornerRadius="5" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="Total Requests" FontSize="12" Foreground="Gray"/>
+                            <TextBlock Text="{Binding TotalCount}" FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#20808080" CornerRadius="5" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="GET Requests" FontSize="12" Foreground="Gray"/>
+                            <TextBlock Text="{Binding TotalGet}" FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#20808080" CornerRadius="5" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="POST Requests" FontSize="12" Foreground="Gray"/>
+                            <TextBlock Text="{Binding TotalPost}" FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#20808080" CornerRadius="5" Padding="15">
+                        <StackPanel>
+                            <TextBlock Text="Avg Time (ms)" FontSize="12" Foreground="Gray"/>
+                            <TextBlock Text="{Binding AverageTimeMs}" FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                
+                <Grid Grid.Row="1" ColumnDefinitions="*, 10, *">
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding Logs}" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat='HH:mm:ss.fff'}"/>
+                            <DataGridTextColumn Header="Method" Binding="{Binding Method}"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+                            <DataGridTextColumn Header="ms" Binding="{Binding DurationMs}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    
+                    <Border Grid.Column="2" Background="#10808080" CornerRadius="5" Padding="10">
+                        <Grid RowDefinitions="Auto, *">
+                            <TextBlock Grid.Row="0" Text="Load (Requests / Min)" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>
