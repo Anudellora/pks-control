@@ -1,0 +1,134 @@
+@model TouristGuide.Models.Attraction
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<!-- ── Attraction Hero ────────────────────────────────────────────────────── -->
+<section class="attr-hero">
+  @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+  {
+    <img class="attr-hero-img" src="@Model.PhotoUrl" alt="@Model.Name" />
+    <div class="attr-hero-overlay"></div>
+  }
+  else
+  {
+    <div class="attr-hero-placeholder"></div>
+    <div class="attr-hero-overlay"></div>
+  }
+
+  <div class="attr-hero-content animate-up">
+    <nav class="breadcrumb-nav">
+      <a asp-controller="Cities" asp-action="Index">Города</a>
+      <span>/</span>
+      @if (Model.City != null)
+      {
+        <a asp-controller="Cities" asp-action="Details" asp-route-id="@Model.City.Id">@Model.City.Name</a>
+        <span>/</span>
+      }
+      <strong>@Model.Name</strong>
+    </nav>
+
+    <h1 class="attr-hero-title">@Model.Name</h1>
+    @if (Model.City != null)
+    {
+      <div class="attr-location">
+        <i class="bi bi-geo-alt"></i>
+        @Model.City.Name, @Model.City.Region
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ── Details layout ─────────────────────────────────────────────────────── -->
+<div class="attr-details-layout">
+
+  <!-- Main column -->
+  <div class="attr-main animate-up">
+    <div class="d-flex gap-3 align-items-center mb-4 flex-wrap">
+      @if (Model.City != null)
+      {
+        <a asp-controller="Cities" asp-action="Details" asp-route-id="@Model.City.Id" class="btn-back">
+          <i class="bi bi-arrow-left"></i> @Model.City.Name
+        </a>
+      }
+      <a asp-controller="Cities" asp-action="Index" class="btn-back">
+        <i class="bi bi-grid"></i> Все города
+      </a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ShortDescription))
+    {
+      <p style="font-size:1.25rem;color:var(--muted);line-height:1.7;margin-bottom:2.5rem;font-style:italic;font-family:var(--font-display);">
+        @Model.ShortDescription
+      </p>
+    }
+
+    <h2>История</h2>
+    @if (!string.IsNullOrEmpty(Model.History))
+    {
+      <p class="history-text">@Model.History</p>
+    }
+    else
+    {
+      <p class="history-text" style="color:var(--muted);font-style:italic;">
+        Информация об истории этого места пока не добавлена.
+      </p>
+    }
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="animate-up" style="animation-delay:.15s">
+    <div class="attr-info-card">
+      <div class="attr-info-header">
+        <h3>Практическая информация</h3>
+      </div>
+
+      <!-- Price -->
+      <div class="price-display">
+        <div class="price-label">Стоимость входа</div>
+        @if (Model.TicketPrice.HasValue && Model.TicketPrice.Value > 0)
+        {
+          <div class="price-value">@Model.TicketPrice.Value.ToString("N0") <span style="font-size:1rem;font-family:var(--font-body);">₽</span></div>
+        }
+        else
+        {
+          <div class="price-free"><i class="bi bi-gift me-1"></i>Бесплатно</div>
+        }
+      </div>
+
+      <!-- Working hours -->
+      <div class="info-row">
+        <i class="bi bi-clock-fill"></i>
+        <div>
+          <div class="info-row-label">Часы работы</div>
+          <div class="info-row-value">
+            @if (!string.IsNullOrEmpty(Model.WorkingHours))
+            {
+              @Model.WorkingHours
+            }
+            else
+            {
+              <span style="color:var(--muted);font-style:italic;font-size:.875rem;">Не указано</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (Model.City != null)
+      {
+        <div class="info-row">
+          <i class="bi bi-building-fill"></i>
+          <div>
+            <div class="info-row-label">Город</div>
+            <div class="info-row-value">
+              <a asp-controller="Cities" asp-action="Details" asp-route-id="@Model.City.Id"
+                 style="color:var(--teal);font-weight:500;">
+                @Model.City.Name <i class="bi bi-arrow-right" style="font-size:.75rem;"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </aside>
+</div>

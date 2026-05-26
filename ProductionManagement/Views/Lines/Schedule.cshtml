@@ -1,0 +1,70 @@
+@model List<WorkOrder>
+@{
+    ViewData["Title"] = "Расписание линии";
+    var line = (ProductionLine)ViewBag.Line;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-calendar3 me-2"></i>Расписание — @line.Name</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>К линиям
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                    <th>Статус</th>
+                    <th>Дата начала</th>
+                    <th>Дата завершения</th>
+                    <th>Перенести</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@o.Id</td>
+                        <td class="fw-semibold">@o.Product?.Name</td>
+                        <td>@o.Quantity шт</td>
+                        <td>
+                            <span class="badge @WorkOrder.StatusBadgeClass(o.Status)">
+                                @WorkOrder.StatusDisplayName(o.Status)
+                            </span>
+                        </td>
+                        <td>@o.StartDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@o.EstimatedEndDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (o.Status != "Completed" && o.Status != "Cancelled")
+                            {
+                                <form asp-action="RescheduleOrder" method="post" class="d-flex gap-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@o.Id" />
+                                    <input type="datetime-local" name="newStartDate" class="form-control form-control-sm"
+                                           value="@o.StartDate.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")"
+                                           style="width:180px" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Нет заказов для этой линии</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

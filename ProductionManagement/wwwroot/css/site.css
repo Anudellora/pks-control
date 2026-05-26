@@ -1,0 +1,25 @@
+body {
+    background-color: #f5f5f5;
+}
+
+.navbar-brand {
+    letter-spacing: 0.5px;
+}
+
+.card {
+    border-radius: 8px;
+}
+
+.table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.progress {
+    border-radius: 4px;
+}
+
+.badge {
+    font-weight: 500;
+}

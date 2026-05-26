@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlazorShop</title>
+    <base href="/" />
+
+    <!-- Prevent theme flash: restore before paint -->
+    <script>
+        (function () {
+            var t = localStorage.getItem('blazor-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="BlazorClient.styles.css" />
+</head>
+<body>
+    <div id="app">
+        <!-- Splash shown while WASM loads -->
+        <div class="wasm-loading">
+            <div class="wasm-logo">🛍</div>
+            <div class="wasm-name">BlazorShop</div>
+            <div class="wasm-spinner"></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Произошла необработанная ошибка.
+        <a href="" class="reload">Перезагрузить</a>
+        <a class="dismiss">✕</a>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

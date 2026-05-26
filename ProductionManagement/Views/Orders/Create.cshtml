@@ -1,0 +1,115 @@
+@model WorkOrder
+@{ ViewData["Title"] = "Создать заказ"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Создать производственный заказ</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProductId" class="form-label">Продукт</label>
+                        <select asp-for="ProductId" class="form-select" id="productSelect" required>
+                            <option value="">-- Выберите продукт --</option>
+                            @foreach (var p in (List<Product>)ViewBag.Products)
+                            {
+                                <option value="@p.Id" data-time="@p.ProductionTimePerUnit">@p.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Время производства (авторасчёт)</label>
+                        <div class="input-group">
+                            <input type="text" id="prodTimeDisplay" class="form-control" readonly
+                                   placeholder="Выберите продукт и количество" />
+                            <span class="input-group-text">мин</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Quantity" class="form-label"></label>
+                            <input asp-for="Quantity" class="form-control" type="number" min="1" id="quantityInput" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartDate" class="form-label"></label>
+                            <input asp-for="StartDate" class="form-control" type="datetime-local" id="startDate" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Расчётная дата завершения</label>
+                        <input type="text" id="endDateDisplay" class="form-control bg-light" readonly placeholder="—" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProductionLineId" class="form-label">Производственная линия (опционально)</label>
+                        <select asp-for="ProductionLineId" class="form-select" id="lineSelect">
+                            <option value="">— Без линии —</option>
+                            @foreach (var l in (List<ProductionLine>)ViewBag.Lines)
+                            {
+                                <option value="@l.Id" data-eff="@l.EfficiencyFactor.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
+                                    @l.Name (×@l.EfficiencyFactor.ToString("F1"))
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success flex-grow-1">
+                            <i class="bi bi-check-lg me-1"></i>Создать заказ
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function recalc() {
+            const prodOpt = document.getElementById('productSelect').selectedOptions[0];
+            const lineOpt = document.getElementById('lineSelect').selectedOptions[0];
+            const qty = parseInt(document.getElementById('quantityInput').value) || 0;
+            const startVal = document.getElementById('startDate').value;
+
+            const timePerUnit = prodOpt?.dataset.time ? parseInt(prodOpt.dataset.time) : 0;
+            const eff = lineOpt?.dataset.eff ? parseFloat(lineOpt.dataset.eff) : 1.0;
+
+            if (timePerUnit > 0 && qty > 0) {
+                const totalMin = Math.round((timePerUnit * qty) / eff);
+                document.getElementById('prodTimeDisplay').value = totalMin + ' мин (' + Math.floor(totalMin/60) + ' ч ' + (totalMin%60) + ' мин)';
+                if (startVal) {
+                    const end = new Date(startVal);
+                    end.setMinutes(end.getMinutes() + totalMin);
+                    document.getElementById('endDateDisplay').value = end.toLocaleString('ru-RU');
+                }
+            } else {
+                document.getElementById('prodTimeDisplay').value = '';
+                document.getElementById('endDateDisplay').value = '';
+            }
+        }
+
+        document.getElementById('productSelect').addEventListener('change', recalc);
+        document.getElementById('quantityInput').addEventListener('input', recalc);
+        document.getElementById('lineSelect').addEventListener('change', recalc);
+        document.getElementById('startDate').addEventListener('change', recalc);
+
+        // Set default datetime-local to now
+        const now = new Date();
+        now.setSeconds(0, 0);
+        document.getElementById('startDate').value = now.toISOString().slice(0, 16);
+    </script>
+}

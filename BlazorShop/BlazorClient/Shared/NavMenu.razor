@@ -1,0 +1,20 @@
+<nav class="navbar">
+    <div class="navbar-brand">
+        <span class="brand-icon">&#128Shopping_Bags;</span>
+        <span class="brand-name">BlazorShop</span>
+        <span class="brand-tagline">Управление товарами</span>
+    </div>
+
+    <div class="navbar-end">
+        <button class="theme-toggle" @onclick="OnThemeToggle"
+                title="@(IsDark ? "Переключить на светлую тему" : "Переключить на тёмную тему")">
+            <span class="theme-icon">@(IsDark ? "☀" : "☽")</span>
+            <span class="theme-label">@(IsDark ? "Светлая" : "Тёмная")</span>
+        </button>
+    </div>
+</nav>
+
+@code {
+    [Parameter] public bool IsDark { get; set; }
+    [Parameter] public EventCallback OnThemeToggle { get; set; }
+}

@@ -1,0 +1,118 @@
+@model List<ProductionLine>
+@{ ViewData["Title"] = "Производственные линии"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-diagram-3 me-2"></i>Интерактивная панель линий</h2>
+    <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Добавить линию</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var line in Model)
+    {
+        var isActive = line.Status == "Active";
+        var hasCurrent = line.CurrentWorkOrder != null;
+        var borderColor = isActive ? "border-success" : "border-secondary";
+        var headerBg = isActive ? "bg-success" : "bg-secondary";
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card shadow-sm @borderColor border-2 h-100">
+                <div class="card-header @headerBg text-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">@line.Name</span>
+                    <span class="badge bg-white @(isActive ? "text-success" : "text-secondary")">
+                        <i class="bi @(isActive ? "bi-circle-fill" : "bi-circle") me-1"></i>
+                        @(isActive ? "Работает" : "Остановлена")
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Текущий заказ -->
+                    <div class="mb-3">
+                        <small class="text-muted fw-semibold">ТЕКУЩИЙ ЗАКАЗ</small>
+                        @if (hasCurrent)
+                        {
+                            <div class="mt-1">
+                                <div class="fw-semibold">@line.CurrentWorkOrder!.Product?.Name</div>
+                                <small class="text-muted">@line.CurrentWorkOrder.Quantity шт · @line.CurrentWorkOrder.ProgressPercent%</small>
+                                <div class="progress mt-1" style="height:8px">
+                                    <div class="progress-bar bg-primary" style="width:@line.CurrentWorkOrder.ProgressPercent%"></div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-muted mt-1"><i class="bi bi-dash-circle me-1"></i>Нет активного заказа</div>
+                        }
+                    </div>
+
+                    <!-- Коэффициент эффективности -->
+                    <div class="mb-3">
+                        <small class="text-muted fw-semibold">КОЭФФИЦИЕНТ ЭФФЕКТИВНОСТИ</small>
+                        <form asp-action="SetEfficiency" asp-route-id="@line.Id" method="post" class="d-flex gap-2 mt-1">
+                            @Html.AntiForgeryToken()
+                            <input type="number" name="factor" class="form-control form-control-sm"
+                                   value="@line.EfficiencyFactor.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                   min="0.5" max="2.0" step="0.1" style="width:90px" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-check2"></i>
+                            </button>
+                        </form>
+                        <small class="text-muted">×@line.EfficiencyFactor.ToString("F1") скорости</small>
+                    </div>
+
+                    <!-- Назначенные заказы -->
+                    @if (line.WorkOrders.Any())
+                    {
+                        <div class="mb-3">
+                            <small class="text-muted fw-semibold">ОЖИДАЮЩИЕ ЗАКАЗЫ</small>
+                            <ul class="list-unstyled mt-1 mb-0">
+                                @foreach (var wo in line.WorkOrders.Take(3))
+                                {
+                                    <li class="small text-muted">
+                                        <i class="bi bi-arrow-right-short"></i>
+                                        #@wo.Id · @wo.Quantity шт · до @wo.EstimatedEndDate.ToLocalTime().ToString("dd.MM HH:mm")
+                                    </li>
+                                }
+                                @if (line.WorkOrders.Count > 3)
+                                {
+                                    <li class="small text-muted">...ещё @(line.WorkOrders.Count - 3)</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-transparent d-flex gap-2 flex-wrap">
+                    <!-- Управление статусом -->
+                    @if (isActive)
+                    {
+                        <form asp-action="SetStatus" asp-route-id="@line.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="status" value="Stopped" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-stop-fill me-1"></i>Остановить
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="SetStatus" asp-route-id="@line.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="status" value="Active" />
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-play-fill me-1"></i>Запустить
+                            </button>
+                        </form>
+                    }
+                    <a asp-action="Schedule" asp-route-id="@line.Id" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-calendar3 me-1"></i>Расписание
+                    </a>
+                    <a asp-action="Edit" asp-route-id="@line.Id" class="btn btn-sm btn-outline-dark ms-auto">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center text-muted py-5">Нет производственных линий</div>
+    }
+</div>

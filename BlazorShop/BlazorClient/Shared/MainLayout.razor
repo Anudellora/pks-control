@@ -1,0 +1,38 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+
+<div class="app-shell">
+    <NavMenu IsDark="@isDark" OnThemeToggle="ToggleTheme" />
+    <main class="main-content">
+        <div class="page-container">
+            @Body
+        </div>
+    </main>
+</div>
+
+@code {
+    private bool isDark;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var stored = await JS.InvokeAsync<string?>("localStorage.getItem", "blazor-theme");
+        isDark = stored == "dark";
+        await ApplyTheme();
+        StateHasChanged();
+    }
+
+    private async Task ToggleTheme()
+    {
+        isDark = !isDark;
+        await ApplyTheme();
+    }
+
+    private async Task ApplyTheme()
+    {
+        var t = isDark ? "dark" : "light";
+        await JS.InvokeVoidAsync("localStorage.setItem", "blazor-theme", t);
+        await JS.InvokeVoidAsync("eval",
+            $"document.documentElement.setAttribute('data-theme','{t}')");
+    }
+}

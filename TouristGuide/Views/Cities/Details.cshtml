@@ -1,0 +1,146 @@
+@model TouristGuide.Models.City
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<!-- ── City Hero ──────────────────────────────────────────────────────────── -->
+<section class="city-hero">
+  @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+  {
+    <img class="city-hero-img" src="@Model.PhotoUrl" alt="@Model.Name" />
+    <div class="city-hero-overlay"></div>
+  }
+  else
+  {
+    <div class="city-hero-placeholder"></div>
+    <div class="city-hero-overlay"></div>
+  }
+
+  <div class="city-hero-content animate-up">
+    <nav class="breadcrumb-nav">
+      <a asp-action="Index">Города</a>
+      <span>/</span>
+      <strong>@Model.Name</strong>
+    </nav>
+    <h1 class="city-hero-title">@Model.Name</h1>
+    <div class="city-hero-region">
+      <i class="bi bi-geo-alt me-1"></i>@Model.Region
+    </div>
+  </div>
+</section>
+
+<!-- ── Details layout ─────────────────────────────────────────────────────── -->
+<div class="details-layout">
+
+  <!-- Main column -->
+  <div class="details-main animate-up">
+    <a asp-action="Index" class="btn-back mb-4" style="display:inline-flex;">
+      <i class="bi bi-arrow-left"></i> К списку городов
+    </a>
+
+    <h2>История города</h2>
+    @if (!string.IsNullOrEmpty(Model.History))
+    {
+      <p class="history-text">@Model.History</p>
+    }
+    else
+    {
+      <p class="history-text" style="color:var(--muted);font-style:italic;">
+        Информация об истории города пока не добавлена.
+      </p>
+    }
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="animate-up" style="animation-delay:.15s">
+    <!-- Info card -->
+    <div class="info-card">
+      <div class="info-card-header">
+        <h3>Сведения о городе</h3>
+      </div>
+      <div class="info-card-body">
+        <div class="info-row">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <div class="info-row-label">Регион</div>
+            <div class="info-row-value">@Model.Region</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <i class="bi bi-people-fill"></i>
+          <div>
+            <div class="info-row-label">Население</div>
+            <div class="info-row-value">@Model.Population.ToString("N0") чел.</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <i class="bi bi-pin-map-fill"></i>
+          <div>
+            <div class="info-row-label">Достопримечательности</div>
+            <div class="info-row-value">@Model.Attractions.Count объектов</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coat of arms -->
+    @if (!string.IsNullOrEmpty(Model.CoatOfArmsUrl))
+    {
+      <div class="coat-of-arms mt-4">
+        <span class="coat-of-arms-label">Герб города</span>
+        <img src="@Model.CoatOfArmsUrl" alt="Герб @Model.Name" />
+      </div>
+    }
+  </aside>
+</div>
+
+<!-- ── Attractions ─────────────────────────────────────────────────────────── -->
+<div class="attractions-section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Что посетить</div>
+      <h2 class="section-title">Достопримечательности</h2>
+    </div>
+    <div class="section-count">@Model.Attractions.Count объектов</div>
+  </div>
+
+  @if (!Model.Attractions.Any())
+  {
+    <div class="empty-state">
+      <i class="bi bi-pin-map"></i>
+      <p>Для этого города пока нет достопримечательностей</p>
+    </div>
+  }
+  else
+  {
+    <div class="attr-grid">
+      @foreach (var attr in Model.Attractions)
+      {
+        <a asp-controller="Attractions" asp-action="Details" asp-route-id="@attr.Id" class="attr-card">
+          <div class="attr-img">
+            @if (!string.IsNullOrEmpty(attr.PhotoUrl))
+            {
+              <img src="@attr.PhotoUrl" alt="@attr.Name" loading="lazy" />
+            }
+            else
+            {
+              <div class="attr-img-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+            }
+          </div>
+          <div class="attr-body">
+            <div class="attr-name">@attr.Name</div>
+            @if (!string.IsNullOrEmpty(attr.ShortDescription))
+            {
+              <p class="attr-desc">@attr.ShortDescription</p>
+            }
+            <span class="attr-link">
+              Подробнее <i class="bi bi-arrow-right"></i>
+            </span>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

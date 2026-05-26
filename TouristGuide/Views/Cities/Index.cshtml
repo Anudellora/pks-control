@@ -1,0 +1,120 @@
+@model IEnumerable<TouristGuide.Models.City>
+@{
+    ViewData["Title"] = "Города";
+    var cityList = Model.ToList();
+}
+
+<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-content animate-up">
+    <div class="hero-eyebrow">Путеводитель по России</div>
+    <h1>Откройте<br /><em>новые города</em></h1>
+    <div class="hero-meta">
+      <span><strong>@cityList.Count</strong> городов</span>
+      <div class="hero-divider"></div>
+      <span>История, культура, достопримечательности</span>
+    </div>
+  </div>
+
+  <!-- Floating search -->
+  <div class="hero-search-wrap">
+    <form asp-controller="Cities" asp-action="Index" method="get">
+      <div class="hero-search">
+        <input type="text"
+               name="searchString"
+               placeholder="Найти город по названию…"
+               value="@ViewData["CurrentFilter"]"
+               autocomplete="off" />
+        <button type="submit">
+          <i class="bi bi-search me-1"></i> Искать
+        </button>
+        @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+        {
+          <a asp-action="Index" class="reset-link" title="Сбросить поиск">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        }
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ── Cities grid ────────────────────────────────────────────────────────── -->
+<div style="padding-top: 4rem;">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Все направления</div>
+        <h2 class="section-title">
+          @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+          {
+            <text>Результаты поиска</text>
+          }
+          else
+          {
+            <text>Города России</text>
+          }
+        </h2>
+      </div>
+      <div class="section-count">@cityList.Count @(cityList.Count == 1 ? "город" : "городов")</div>
+    </div>
+  </div>
+
+  @if (!cityList.Any())
+  {
+    <div class="section">
+      <div class="empty-state">
+        <i class="bi bi-search"></i>
+        <p>По запросу «@ViewData["CurrentFilter"]» ничего не найдено</p>
+        <a asp-action="Index" class="btn-back mt-3" style="display:inline-flex;">
+          <i class="bi bi-arrow-left"></i> Показать все города
+        </a>
+      </div>
+    </div>
+  }
+  else
+  {
+    <div class="section">
+      <div class="cities-grid">
+        @foreach (var city in cityList)
+        {
+          <a asp-action="Details" asp-route-id="@city.Id" class="city-card">
+            <div class="card-img">
+              @if (!string.IsNullOrEmpty(city.PhotoUrl))
+              {
+                <img src="@city.PhotoUrl" alt="@city.Name" loading="lazy" />
+              }
+              else
+              {
+                <div class="card-img-placeholder">
+                  <i class="bi bi-building"></i>
+                </div>
+              }
+              <span class="card-region-tag">@city.Region</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <div class="card-city-name">@city.Name</div>
+                <div class="card-pop">
+                  <strong>@(city.Population >= 1_000_000
+                      ? (city.Population / 1_000_000.0).ToString("F1") + " млн"
+                      : (city.Population / 1_000.0).ToString("F0") + " тыс")</strong>
+                  жителей
+                </div>
+              </div>
+              <div class="card-attractions-count">
+                <i class="bi bi-pin-map text-muted"></i>
+                @city.Attractions.Count достопримечательностей
+                <span class="card-cta">
+                  Подробнее <i class="bi bi-arrow-right"></i>
+                </span>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  }
+</div>
